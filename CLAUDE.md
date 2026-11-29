@@ -1,5 +1,10 @@
 # Zeiterfassung – Regeln für Claude Code
 
+## Befehle
+- Installieren: `pnpm install --frozen-lockfile`
+- Prüfen: `pnpm check` (Format, Lint, Typecheck, Tests; wie die CI)
+- Formatieren: `pnpm format`
+
 ## Arbeitsweise
 - Spezifikation: docs/IMPLEMENTATION.md. Immer nur die beauftragte Phase umsetzen.
 - Vor dem Coden kurzen Plan zeigen; bei Unklarheiten fragen statt raten.
