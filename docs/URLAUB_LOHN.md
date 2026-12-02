@@ -10,7 +10,7 @@ Dieses Dokument beschreibt Urlaubskonto, Anträge, Überstundenkonto und den Loh
 | API                | `apps/backend/src/routes/leave.ts` (eigenes Konto), `routes/org/leave.ts`, `routes/org/payroll.ts` |
 | Dateiformate       | `apps/backend/src/payroll/formats.ts`, Golden-Files in `apps/backend/test/golden/`          |
 | Personio           | `apps/backend/src/payroll/personio.ts` (API v2)                                             |
-| Datenbank          | Migration `drizzle/0006_leave_payroll.sql` mit RLS                                          |
+| Datenbank          | Migration `drizzle/0005_leave_payroll.sql` mit RLS                                          |
 | Oberflächen        | Desktop „Urlaub“, Handy „Übersicht → Urlaub und Überstunden“, Web-Admin „Urlaub“ und „Lohn“ |
 
 ## Urlaubskonto
