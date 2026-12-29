@@ -26,17 +26,20 @@ pub fn system() -> Box<dyn SystemEvents> {
 
 /// Gerätebeschreibung für die Anmeldung.
 pub fn device_os() -> String {
-    sysinfo::System::long_os_version().unwrap_or_else(|| std::env::consts::OS.to_owned())
+    sysinfo::System::long_os_version().unwrap_or_else(|_| std::env::consts::OS.to_owned())
 }
 
 pub fn device_name() -> String {
-    sysinfo::System::host_name().unwrap_or_else(|| "Computer".to_owned())
+    sysinfo::System::host_name().unwrap_or_else(|_| "Computer".to_owned())
 }
 
 /// Einschaltzeit laut `sysinfo`, wenn die Plattform keine genauere liefert.
 #[cfg_attr(windows, allow(dead_code))]
 fn fallback_boot_time() -> DateTime<Utc> {
-    let secs = i64::try_from(sysinfo::System::boot_time()).unwrap_or(0);
+    let secs = sysinfo::System::boot_time()
+        .ok()
+        .and_then(|s| i64::try_from(s).ok())
+        .unwrap_or(0);
     DateTime::from_timestamp(secs, 0).unwrap_or_else(Utc::now)
 }
 

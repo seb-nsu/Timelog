@@ -435,7 +435,7 @@ fn watch_network(sink: SignalSink) {
             AF_UNSPEC,
             Some(interface_changed),
             Some(context.cast::<c_void>()),
-            false,
+            0,
             &raw mut handle,
         )
     };
@@ -479,7 +479,7 @@ fn default_gateway() -> Option<(u32, u32)> {
         let rows =
             std::slice::from_raw_parts((*table).Table.as_ptr(), (*table).NumEntries as usize);
         rows.iter()
-            .filter(|r| r.DestinationPrefix.PrefixLength == 0 && !r.Loopback)
+            .filter(|r| r.DestinationPrefix.PrefixLength == 0 && r.Loopback == 0)
             .map(|r| {
                 (
                     r.Metric,
