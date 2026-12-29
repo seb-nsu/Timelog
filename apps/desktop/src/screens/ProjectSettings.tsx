@@ -2,6 +2,7 @@
 import { parseKeywords } from '@timelog/app-core';
 import { useId, useState } from 'react';
 import { useBackend, useT } from '../context.js';
+import { LoadError, Loading, isUnavailable } from '../LoadState.js';
 import { useLoad } from '../useLoad.js';
 
 export function ProjectSettings({ onChanged }: { onChanged: () => void }) {
@@ -63,7 +64,15 @@ export function ProjectSettings({ onChanged }: { onChanged: () => void }) {
   };
 
   const data = list.data;
-  if (!data) return null;
+  if (!data) {
+    if (isUnavailable(list.error)) return null;
+    return (
+      <section className="card" aria-labelledby={`${id}-title`}>
+        <h2 id={`${id}-title`}>{t('projects.title')}</h2>
+        {list.error === undefined ? <Loading /> : <LoadError onRetry={list.reload} />}
+      </section>
+    );
+  }
   return (
     <section className="card" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{t('projects.title')}</h2>

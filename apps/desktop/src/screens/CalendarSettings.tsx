@@ -3,6 +3,7 @@
 import type { CalendarProviderId } from '@timelog/shared';
 import { useId, useState } from 'react';
 import { useBackend, useT } from '../context.js';
+import { LoadError, Loading, isUnavailable } from '../LoadState.js';
 import { useLoad } from '../useLoad.js';
 
 export function CalendarSettings({ onChanged }: { onChanged: () => void }) {
@@ -30,7 +31,15 @@ export function CalendarSettings({ onChanged }: { onChanged: () => void }) {
   };
 
   const data = status.data;
-  if (!data) return null;
+  if (!data) {
+    if (isUnavailable(status.error)) return null;
+    return (
+      <section className="card" aria-labelledby={`${id}-title`}>
+        <h2 id={`${id}-title`}>{t('calendar.title')}</h2>
+        {status.error === undefined ? <Loading /> : <LoadError onRetry={status.reload} />}
+      </section>
+    );
+  }
   return (
     <section className="card" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{t('calendar.title')}</h2>

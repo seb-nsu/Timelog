@@ -69,6 +69,35 @@ export function ErrorText({ text }: { text: string | undefined }) {
   );
 }
 
+/** Nach dieser Zeit zeigt die Ladeanzeige einen Hinweis, dass es länger dauert. */
+export const SLOW_AFTER_MS = 15_000;
+
+/** true, sobald `active` länger als `ms` ununterbrochen gilt. */
+export function useSlow(active: boolean, ms = SLOW_AFTER_MS): boolean {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    setSlow(false);
+    if (!active) return;
+    const timer = setTimeout(() => {
+      setSlow(true);
+    }, ms);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [active, ms]);
+  return slow;
+}
+
 export function Loading({ what }: { what: string }) {
-  return <p className="muted">{L(`${what} werden geladen …`, `Loading ${what} …`)}</p>;
+  const slow = useSlow(true);
+  return (
+    <p role="status" className="muted">
+      {L(`${what} werden geladen …`, `Loading ${what} …`)}
+      {slow &&
+        L(
+          ' Das dauert länger als üblich. Verbindung prüfen; die Seite lädt weiter.',
+          ' This is taking longer than usual. Check the connection; the page keeps loading.',
+        )}
+    </p>
+  );
 }

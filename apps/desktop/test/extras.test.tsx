@@ -286,6 +286,26 @@ describe('Einstellungen: Projekte, Kalender, Netz-Ort', () => {
     });
   });
 
+  it('Projekte: Ladefehler zeigt „Erneut versuchen“ statt den Bereich wegzulassen', async () => {
+    const backend = withExtras();
+    const projects = backend.responses['GET /api/v1/projects'];
+    backend.responses['GET /api/v1/projects'] = () => {
+      throw new TypeError('offline');
+    };
+    render(<App locale="de" backend={backend} clock={clock('2026-10-15T09:00:00Z')} />);
+    await openSettings('Zusatzfunktionen');
+    expect((await screen.findAllByRole('alert')).map((a) => a.textContent)).toContain(
+      'Konnte nicht geladen werden. Verbindung prüfen und erneut versuchen.',
+    );
+    backend.responses['GET /api/v1/projects'] = projects;
+    const retry = screen
+      .getAllByRole('button', { name: 'Erneut versuchen' })
+      .find((b) => b.closest('section')?.textContent.includes('Projekte'));
+    if (!retry) throw new Error('Kein „Erneut versuchen“ im Projektbereich');
+    await userEvent.click(retry);
+    expect(await screen.findByRole('button', { name: 'Archivieren: Alpha' })).toBeTruthy();
+  });
+
   it('Kalender: abrufen, trennen, Microsoft verbinden (Adresse zum Kopieren)', async () => {
     const backend = withExtras();
     render(<App locale="de" backend={backend} clock={clock('2026-10-15T09:00:00Z')} />);
