@@ -33,6 +33,45 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
+  # Sucht in der ganzen Git-Historie nach Schlüsseln und Passwörtern. Gitleaks wird als
+  # Programm mit fester Version geladen und gegen eine hier hinterlegte SHA-256 geprüft.
+  # Gemeldet werden nur Datei, Commit, Zeile und Regel, nie der gefundene Wert. Bei einem Fund
+  # wird der Schlüssel getauscht; die Historie wird nicht umgeschrieben.
+  secrets:
+    name: Geheimnisse (Gitleaks)
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      # gitleaks_8.30.1_linux_x64.tar.gz, aus gitleaks_8.30.1_checksums.txt des Releases
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0 # ganze Historie
+          persist-credentials: false
+      - name: Gitleaks laden und Prüfsumme prüfen
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+      - name: Historie prüfen
+        run: |
+          report="$RUNNER_TEMP/gitleaks.json"
+          status=0
+          # Ohne --verbose gibt Gitleaks keine Funde aus; --redact schwärzt sie zusätzlich im Bericht.
+          "$RUNNER_TEMP/gitleaks" git . --redact --no-banner --log-level warn \
+            --report-format json --report-path "$report" || status=$?
+          if [ "$status" -ne 0 ]; then
+            if [ -s "$report" ]; then
+              echo "::error::Gitleaks hat mögliche Geheimnisse gefunden. Schlüssel tauschen, Historie nicht umschreiben."
+              jq -r '.[] | "\(.File):\(.StartLine)  Commit \(.Commit[0:12])  Regel \(.RuleID)"' "$report"
+            fi
+            exit "$status"
+          fi
+          echo "Keine Funde."
+
   # Prüft auf PRs, ob die Desktop-App betroffen ist. Auf main laufen alle Desktop-Jobs immer.
   changes:
     name: Änderungen erkennen
