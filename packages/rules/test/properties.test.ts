@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_RULES_CONFIG,
@@ -33,10 +33,10 @@ const scenarios = loadScenarios().map(({ file, scenario }) => ({ file, input: to
 
 describe('Property-Tests über alle Fixtures', () => {
   for (const { file, input } of scenarios) {
-    it(`${file}: Reihenfolge egal, Netto ≥ 0, Netto ≤ Arbeit, keine Sitzung > 16 h`, () => {
+    it(`${file}: Reihenfolge egal, Netto ≥ 0, Netto ≤ Arbeit, keine Sitzung > 16 h`, async () => {
       const expected = run(input);
       checkInvariants(expected);
-      fc.assert(
+      await fc.assert(
         fc.property(shuffled(input.events), shuffled(input.spans), (events, spans) => {
           expect(run({ ...input, events, spans })).toEqual(expected);
         }),
@@ -98,8 +98,8 @@ const streamArb = fc
   });
 
 describe('Property-Tests mit zufälligen Ereignisströmen', () => {
-  it('Invarianten gelten und Reihenfolge ist egal', () => {
-    fc.assert(
+  it('Invarianten gelten und Reihenfolge ist egal', async () => {
+    await fc.assert(
       fc.property(streamArb, fc.integer(), (input, seed) => {
         const expected = run(input);
         checkInvariants(expected);

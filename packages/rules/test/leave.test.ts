@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   type Absence,
@@ -406,8 +406,8 @@ describe('dayWorkPeriods', () => {
 describe('Eigenschaften', () => {
   const dateArb = fc.integer({ min: 0, max: 730 }).map((n) => addDays('2026-01-01', n));
 
-  it('Urlaubstage: nur Tage mit Sollzeit, Anteil 0,5 oder 1, Summe ≤ Kalendertage', () => {
-    fc.assert(
+  it('Urlaubstage: nur Tage mit Sollzeit, Anteil 0,5 oder 1, Summe ≤ Kalendertage', async () => {
+    await fc.assert(
       fc.property(
         dateArb,
         fc.integer({ min: 0, max: 40 }),
@@ -434,13 +434,13 @@ describe('Eigenschaften', () => {
     );
   });
 
-  it('Urlaubskonto: Rest = Anspruch + Übertrag − Verfall − genommen − geplant; Verfall ≤ Übertrag', () => {
+  it('Urlaubskonto: Rest = Anspruch + Übertrag − Verfall − genommen − geplant; Verfall ≤ Übertrag', async () => {
     const entryArb = fc.record({
       date: dateArb,
       fraction: fc.constantFrom(0.5, 1),
       status: fc.constantFrom('approved' as const, 'pending' as const),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(entryArb, { maxLength: 40 }),
         fc.integer({ min: 0, max: 40 }),
@@ -487,8 +487,8 @@ describe('Eigenschaften', () => {
     );
   });
 
-  it('Überstundenverlauf: Endstand = Start + Σ Monatssalden + Σ Buchungen', () => {
-    fc.assert(
+  it('Überstundenverlauf: Endstand = Start + Σ Monatssalden + Σ Buchungen', async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.record({

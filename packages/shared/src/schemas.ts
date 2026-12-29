@@ -46,10 +46,10 @@ export const eventInput = z
   })
   .refine(
     (e) => (e.type === 'manual_break' || e.type === 'manual_work') === (e.endTs !== undefined),
-    { message: 'endTs ist genau bei manual_break und manual_work Pflicht', path: ['endTs'] },
+    { error: 'endTs ist genau bei manual_break und manual_work Pflicht', path: ['endTs'] },
   )
   .refine((e) => e.endTs === undefined || Date.parse(e.endTs) > Date.parse(e.ts), {
-    message: 'endTs muss nach ts liegen',
+    error: 'endTs muss nach ts liegen',
     path: ['endTs'],
   })
   .refine(
@@ -57,7 +57,7 @@ export const eventInput = z
       (e.type === 'session_confirm' || e.type === 'session_reject') ===
       (e.refEventId !== undefined),
     {
-      message: 'refEventId ist genau bei session_confirm und session_reject Pflicht',
+      error: 'refEventId ist genau bei session_confirm und session_reject Pflicht',
       path: ['refEventId'],
     },
   );
@@ -110,7 +110,7 @@ export const presenceInput = z
     open: z.boolean(),
   })
   .refine((s) => Date.parse(s.end) >= Date.parse(s.start), {
-    message: 'end muss nach start liegen',
+    error: 'end muss nach start liegen',
     path: ['end'],
   });
 
@@ -264,9 +264,9 @@ export const MAX_DAY_RANGE = 93;
 
 export const daysQuery = z
   .object({ from: isoDate, to: isoDate })
-  .refine((q) => q.from <= q.to, { message: 'from muss vor to liegen', path: ['to'] })
+  .refine((q) => q.from <= q.to, { error: 'from muss vor to liegen', path: ['to'] })
   .refine((q) => (Date.parse(q.to) - Date.parse(q.from)) / 86_400_000 < MAX_DAY_RANGE, {
-    message: `Höchstens ${String(MAX_DAY_RANGE)} Tage`,
+    error: `Höchstens ${String(MAX_DAY_RANGE)} Tage`,
     path: ['to'],
   });
 export type DaysQuery = z.infer<typeof daysQuery>;
@@ -474,7 +474,7 @@ export const absencesResponse = z.object({ absences: z.array(absenceSchema) });
 export const absencesUpdate = z
   .object({ from: isoDate, to: isoDate, absences: z.array(absenceSchema).max(400) })
   .refine((b) => b.absences.every((a) => a.date >= b.from && a.date <= b.to), {
-    message: 'Abwesenheiten müssen im Zeitraum liegen',
+    error: 'Abwesenheiten müssen im Zeitraum liegen',
     path: ['absences'],
   });
 
@@ -559,9 +559,9 @@ export const PUSH_ACTIONS = { confirm: 'confirm', correct: 'correct', open: 'ope
 
 export const exportQuery = z
   .object({ from: isoDate, to: isoDate, format: z.enum(['csv', 'pdf']).default('csv') })
-  .refine((q) => q.from <= q.to, { message: 'from muss vor to liegen', path: ['to'] })
+  .refine((q) => q.from <= q.to, { error: 'from muss vor to liegen', path: ['to'] })
   .refine((q) => (Date.parse(q.to) - Date.parse(q.from)) / 86_400_000 < 400, {
-    message: 'Höchstens 400 Tage',
+    error: 'Höchstens 400 Tage',
     path: ['to'],
   });
 

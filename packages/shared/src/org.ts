@@ -284,9 +284,9 @@ export const rejectRequest = z.object({ comment });
 
 export const memberDaysQuery = z
   .object({ from: isoDate, to: isoDate })
-  .refine((q) => q.from <= q.to, { message: 'from muss vor to liegen', path: ['to'] })
+  .refine((q) => q.from <= q.to, { error: 'from muss vor to liegen', path: ['to'] })
   .refine((q) => (Date.parse(q.to) - Date.parse(q.from)) / 86_400_000 < 93, {
-    message: 'Höchstens 93 Tage',
+    error: 'Höchstens 93 Tage',
     path: ['to'],
   });
 export const memberDaysResponse = z.object({ days: z.array(managerDaySchema) });
