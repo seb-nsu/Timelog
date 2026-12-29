@@ -2,7 +2,7 @@
 //! Entspricht `networkHmac` im Backend.
 
 use base64::Engine;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;
 
 use crate::model::{NetworkConfig, NetworkScope, Source, WorkNetwork};
