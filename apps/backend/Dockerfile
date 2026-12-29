@@ -2,7 +2,7 @@
 #   docker build -f apps/backend/Dockerfile -t timelog-backend .
 # Konfiguration nur über Umgebungsvariablen (siehe .env.example); Migrationen laufen beim Start.
 
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 RUN corepack enable
 WORKDIR /repo
 COPY . .
@@ -10,7 +10,7 @@ RUN pnpm install --frozen-lockfile --filter @timelog/backend...
 RUN pnpm --filter @timelog/backend... run build
 RUN pnpm --filter @timelog/backend deploy --prod --legacy /out
 
-FROM node:22-alpine
+FROM node:24-alpine
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
 WORKDIR /app
 COPY --from=build --chown=node:node /out/package.json ./

@@ -2,7 +2,7 @@
 
 ## Container
 
-`apps/backend/Dockerfile` baut ein schlankes Image (Node 22, läuft als Benutzer `node`).
+`apps/backend/Dockerfile` baut ein schlankes Image (Node 24, läuft als Benutzer `node`).
 Konfiguration nur über Umgebungsvariablen (Vorlage `.env.example`); die Datenbank-Migrationen
 laufen beim Start. Der Container meldet seinen Zustand über `GET /health`.
 

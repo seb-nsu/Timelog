@@ -21,7 +21,7 @@ Alles außer der Systemanbindung ist TypeScript, damit das Regelwerk als ein Pak
 | --- | --- | --- |
 | Monorepo | pnpm Workspaces + Turborepo | Ein Repo, geteilte Pakete |
 | Regelwerk | TypeScript-Paket ohne Abhängigkeiten, Vitest | Überall identisch, gut testbar |
-| Backend | Node.js 22, Fastify, PostgreSQL 16, Drizzle ORM, Zod | Schlank, typsicher |
+| Backend | Node.js 24, Fastify, PostgreSQL 16, Drizzle ORM, Zod | Schlank, typsicher |
 | Auth | E-Mail + Passwort mit Argon2id, JWT (Access 15 min, Refresh 30 Tage, rotierend, gerätegebunden); SSO in Phase 6 | Kein externer Dienst nötig |
 | Desktop | Tauri 2: Rust-Kern für Systemereignisse, React-UI im Tray | Klein, läuft auf Windows und macOS |
 | Mobile | React Native mit Expo (Dev-Client), eigene native Module für WLAN | Teilt Regelwerk und UI-Logik |

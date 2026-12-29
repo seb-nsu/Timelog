@@ -80,7 +80,7 @@ docs/         Konzepte
 
 ## Entwicklung
 
-Voraussetzungen: Node.js 22 (≥ 22.12, siehe `.nvmrc`) und pnpm 10 (am einfachsten über `corepack enable`).
+Voraussetzungen: Node.js 24 (siehe `.nvmrc`; mindestens 22.13) und pnpm 10 (am einfachsten über `corepack enable`).
 
 ```sh
 corepack enable
