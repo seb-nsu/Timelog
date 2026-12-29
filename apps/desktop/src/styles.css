@@ -116,6 +116,14 @@ button.link {
   outline-offset: 2px;
 }
 
+/* Feldfehler erst nach Verlassen des Feldes oder nach dem Absenden zeigen, nie beim ersten
+   Tippen (:user-invalid statt :invalid). Breiterer Rand, damit nicht nur die Farbe trägt. */
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid {
+  border: 2px solid var(--error);
+}
+
 form,
 .stack {
   display: flex;
