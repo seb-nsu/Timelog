@@ -62,6 +62,55 @@ Profile Signer*.
 
 Ist `WINDOWS_SIGN_COMMAND` leer, entsteht ein unsigniertes MSI (SmartScreen warnt).
 
+### Windows: SignPath Foundation (kostenlos, geprüft am 29.12.2026)
+
+Die SignPath Foundation signiert Open-Source-Projekte kostenlos mit ihrem eigenen Zertifikat.
+Grundlage sind ihre [Bedingungen](https://signpath.org/terms) (Seite ohne Datum oder Version,
+abgerufen am 29.12.2026). Abgleich mit diesem Repository:
+
+| Bedingung | Stand | Anmerkung |
+| --- | --- | --- |
+| Keine Schadsoftware, keine Hacking-Werkzeuge | erfüllt | |
+| OSI-Lizenz, kein kommerzielles Dual-Licensing | erfüllt für eigenen Code | MIT. Annahme: Alle npm- und Cargo-Abhängigkeiten sind OSI-lizenziert; nicht maschinell geprüft. |
+| Keine proprietären Bestandteile | Annahme erfüllt | Systembibliotheken sind erlaubt. |
+| Aktiv gepflegt | erfüllt | |
+| Bereits veröffentlicht, in der Form, die signiert werden soll | **nicht erfüllt** | Noch kein GitHub-Release. Zuerst ein unsigniertes Release veröffentlichen. |
+| Funktion auf der Download-Seite beschrieben | teilweise | README beschreibt die App; der Release-Text nennt nur die Pakete. |
+| Eigenes Projekt, eigene Binärdateien aus eigenem Quellcode | erfüllt | |
+| Datenschutz: Datenübertragung mit Datenschutzerklärung, Anzeige bei der Installation, abschaltbar | **offen** | Die App sendet Zeiten an den vom Arbeitgeber betriebenen Server; das ist ihr Zweck. Der Einrichtungsbildschirm erklärt die Erfassung vor der Anmeldung. Annahme: Das reicht nicht; es fehlt eine verlinkte Datenschutzerklärung. Mit SignPath klären. |
+| Änderungen am System ankündigen | Annahme erfüllt | Autostart ist ein sichtbarer Schalter in den Einstellungen. |
+| Deinstallation | erfüllt | MSI ist über die Windows-Einstellungen entfernbar. |
+| MFA für alle Teammitglieder (SignPath und GitHub) | 👤 | Von Sebastian zu bestätigen. |
+| Rollen: Autoren, Reviewer, Freigebende | **offen** | Ein Maintainer. Ob eine Person alle Rollen halten darf, steht nicht in den Bedingungen; Annahme: bei der Bewerbung nachfragen. |
+| Abschnitt „Code signing policy“ auf Startseite und Download-Seite | **nicht erfüllt** | Muss SignPath.io und die SignPath Foundation nennen, Rollen und Personen auflisten und auf die Datenschutzerklärung verweisen. |
+| Produktname und Version per Metadaten-Regel erzwungen | vorbereitet | `productName` „TimeLog“ und `version` stehen in `tauri.conf.json`. |
+| Nachprüfbarer Build, manuelle Freigabe je Release | vorbereitet | Der Build läuft schon in GitHub Actions; der Signaturschritt müsste auf SignPath umgestellt werden. |
+
+**Ergebnis:** Derzeit nicht erfüllt. Es fehlen ein erstes veröffentlichtes Release, der Abschnitt
+„Code signing policy“ und eine Datenschutzerklärung; Rollen und MFA muss Sebastian klären.
+SignPath deckt nur Windows ab; für macOS bleibt die Developer ID von Apple nötig.
+
+**Vergleich mit Azure Artifact Signing:** Azure ist sofort nutzbar und im Workflow schon
+eingebaut, kostet aber ein Abo und setzt eine Identitätsprüfung voraus. SignPath ist kostenlos,
+verlangt aber die Bedingungen oben, signiert unter dem Namen der SignPath Foundation statt unter
+dem eigenen und verlangt eine manuelle Freigabe je Release.
+
+### Prüfsummen
+
+Nach dem Build schreibt `apps/desktop/scripts/checksums.mjs` zu jedem Installer (MSI, DMG) eine
+Datei `<Installer>.sha256` im Format von `sha256sum` und lädt sie zum Release-Entwurf hoch.
+Update-Pakete (`.app.tar.gz`) sind davon ausgenommen; sie tragen die Updater-Signatur `.sig`.
+
+Prüfen nach dem Download:
+
+```sh
+shasum -a 256 -c TimeLog_0.2.0_aarch64.dmg.sha256   # macOS, Linux
+```
+
+```powershell
+Get-FileHash .\TimeLog_0.2.0_x64_de-DE.msi -Algorithm SHA256   # Windows: mit der .sha256 vergleichen
+```
+
 Quellen: [tauri-action](https://github.com/tauri-apps/tauri-action),
 [Updater](https://v2.tauri.app/plugin/updater/),
 [macOS-Signierung](https://v2.tauri.app/distribute/sign/macos/),
@@ -76,3 +125,4 @@ Quellen: [tauri-action](https://github.com/tauri-apps/tauri-action),
 - [ ] Update: ältere Version installieren, neue veröffentlichen, App starten; nach etwa einer
       Minute startet sie mit der neuen Version neu, die laufende Erfassung geht weiter.
 - [ ] Anmeldung bleibt nach dem Update erhalten (Schlüsselbund).
+- [ ] Zu jedem MSI und DMG liegt eine `.sha256` im Release; die Prüfung oben meldet „OK“.
