@@ -59,7 +59,8 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: node apps/desktop/scripts/release-config.mjs apps/desktop/src-tauri/release.conf.json
 
-      - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
+      - id: tauri
+        uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Update-Signatur (Pflicht für den Updater)
@@ -82,6 +83,24 @@ jobs:
           args: ${{ matrix.args }} --config src-tauri/release.conf.json
           tagName: desktop-v__VERSION__
           releaseName: 'TimeLog Desktop __VERSION__'
-          releaseBody: 'Signierte Pakete für Windows (MSI) und macOS (DMG). Vor dem Veröffentlichen prüfen.'
+          releaseBody: |
+            Signierte Pakete für Windows (MSI) und macOS (DMG). Vor dem Veröffentlichen prüfen.
+
+            Zu jedem Installer liegt eine Datei `.sha256`. Prüfen unter macOS und Linux mit
+            `shasum -a 256 -c <Datei>.sha256`, unter Windows mit
+            `Get-FileHash <Datei> -Algorithm SHA256` und Vergleich mit dem Inhalt der Datei.
           releaseDraft: true
           prerelease: false
+
+      # Prüfsumme zu jedem Installer dieses Jobs. Eigene Datei je Installer, damit die parallelen
+      # Jobs der Matrix sich nicht gegenseitig überschreiben.
+      - name: Prüfsummen erzeugen und hochladen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARTIFACT_PATHS: ${{ steps.tauri.outputs.artifactPaths }}
+          TAG: desktop-v${{ steps.tauri.outputs.appVersion }}
+        run: |
+          mapfile -t files < <(node apps/desktop/scripts/checksums.mjs "$ARTIFACT_PATHS")
+          cat "${files[@]}"
+          gh release upload "$TAG" "${files[@]}" --clobber
