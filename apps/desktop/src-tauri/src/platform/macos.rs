@@ -117,7 +117,7 @@ define_class!(
     struct QuitHandler;
 
     impl QuitHandler {
-        /// Ersetzt die Quit-Behandlung von AppKit: Grund lesen, bei Herunterfahren oder
+        /// Ersetzt die Quit-Behandlung von `AppKit`: Grund lesen, bei Herunterfahren oder
         /// Neustart synchron schreiben, dann wie gewohnt beenden.
         #[unsafe(method(handleQuit:withReply:))]
         fn handle_quit(&self, event: &NSAppleEventDescriptor, _reply: &NSAppleEventDescriptor) {

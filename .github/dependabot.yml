@@ -1,0 +1,85 @@
+# Abhängigkeiten monatlich prüfen. Je Ökosystem entsteht höchstens ein gebündelter PR für
+# Versions-Updates und einer für Sicherheits-Updates. Neue Versionen werden erst nach einer
+# Wartezeit vorgeschlagen, damit kompromittierte Releases meist schon zurückgezogen sind.
+# Optionen: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+version: 2
+
+updates:
+  # Actions stehen auf festen Commits; Dependabot ersetzt Commit und Versionskommentar gemeinsam.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
+      actions-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  # pnpm-Workspace: eine Lockfile im Wurzelverzeichnis deckt alle Apps und Pakete ab.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    versioning-strategy: increase-if-necessary
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      npm:
+        patterns: ['*']
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  # Rust-Workspace der Desktop-App (src-tauri und core).
+  - package-ecosystem: cargo
+    directory: /apps/desktop/src-tauri
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      cargo:
+        patterns: ['*']
+      cargo-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  # Basis-Image des Backends.
+  - package-ecosystem: docker
+    directory: /apps/backend
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      docker:
+        patterns: ['*']
+
+  # Postgres und Caddy in den Compose-Dateien. Ein Postgres-Major-Wechsel braucht eine
+  # Datenmigration und wird deshalb nie automatisch vorgeschlagen.
+  - package-ecosystem: docker-compose
+    directories: [/, /deploy]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    ignore:
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
+    groups:
+      compose:
+        patterns: ['*']

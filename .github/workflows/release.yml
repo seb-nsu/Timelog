@@ -1,6 +1,7 @@
 # Signierte Desktop-Pakete für Windows und macOS bauen und als Entwurf eines GitHub-Release
 # hochladen. Läuft nur manuell oder bei einem Tag `desktop-v*`, nie bei normalen Pushes.
 # Benötigte Secrets und Variablen: docs/RELEASE.md.
+# Alle Actions stehen auf einem festen Commit (Version als Kommentar); Dependabot hält sie aktuell.
 name: Release Desktop
 
 on:
@@ -29,16 +30,18 @@ jobs:
             args: '--target x86_64-apple-darwin'
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false # Build-Skripte bekommen kein Git-Token
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable (Stand 2026-12-29)
         with:
           targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: apps/desktop/src-tauri
       - run: pnpm install --frozen-lockfile
@@ -46,7 +49,7 @@ jobs:
 
       - name: Signaturwerkzeug für Windows installieren
         if: runner.os == 'Windows' && vars.WINDOWS_SIGN_COMMAND != ''
-        run: cargo install artifact-signing-cli --locked
+        run: cargo install artifact-signing-cli --version 0.12.0 --locked
 
       - name: Release-Konfiguration erzeugen
         env:
@@ -56,7 +59,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: node apps/desktop/scripts/release-config.mjs apps/desktop/src-tauri/release.conf.json
 
-      - uses: tauri-apps/tauri-action@v1
+      - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Update-Signatur (Pflicht für den Updater)
