@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { ApiError } from '@timelog/shared';
 import { backoffMs, classify } from '../src/core/sync';
-import { harness, loggedIn } from './helpers';
+import { type Harness, harness, loggedIn } from './helpers';
 import { LAPTOP_ID } from './fakeServer';
 
 const SPAN_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -256,6 +256,61 @@ describe('Konto', () => {
     const events = await h.core.events('2026-10-15T00:00:00Z', '2026-10-16T00:00:00Z');
     expect(events.map((e) => e.type)).toEqual(['manual_start']);
     expect(h.native.configs.at(-1)?.detection).toBe(false);
+  });
+
+  /** Hält die Antwort auf „METHODE /pfad“ zurück, bis `release` aufgerufen wird. */
+  function holdBack(h: Harness, request: string) {
+    const original = h.server.fetch;
+    let release: () => void = () => undefined;
+    let arrived: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const seen = new Promise<void>((resolve) => {
+      arrived = resolve;
+    });
+    h.server.fetch = async (input, init) => {
+      const res = await original(input, init);
+      const { pathname } = new URL(input instanceof Request ? input.url : String(input));
+      if (`${init?.method ?? 'GET'} ${pathname.replace(/^\/api\/v1/, '')}` === request) {
+        arrived();
+        await gate;
+      }
+      return res;
+    };
+    return { seen, release };
+  }
+
+  it('Abmelden wartet auf den laufenden Abgleich, der sonst wieder Daten einträgt', async () => {
+    const h = await loggedIn();
+    h.server.addLaptopEvent({
+      id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      type: 'boot',
+      ts: '2026-10-15T06:00:00.000Z',
+    });
+    const held = holdBack(h, 'GET /events');
+    const syncing = h.core.sync(true);
+    await held.seen;
+    const loggingOut = h.core.logout();
+    setTimeout(held.release, 20);
+    await Promise.all([loggingOut, syncing]);
+    expect(await h.core.events('2026-10-15T00:00:00Z', '2026-10-16T00:00:00Z')).toEqual([]);
+    const state = await h.core.getState();
+    expect(state.account).toBe('none');
+    expect(state.sync).toEqual({ state: 'idle' });
+  });
+
+  it('Abmelden während der Token-Erneuerung meldet das Gerät nicht wieder an', async () => {
+    const h = await loggedIn();
+    h.server.expireAccess();
+    const held = holdBack(h, 'POST /auth/refresh');
+    const syncing = h.core.sync(true);
+    await held.seen;
+    const loggingOut = h.core.logout();
+    setTimeout(held.release, 20);
+    await Promise.all([loggingOut, syncing]);
+    expect(h.secure.size).toBe(0);
+    expect((await h.core.getState()).account).toBe('none');
   });
 
   it('meldet das Push-Token am Gerät an, auch wenn es vor der Anmeldung kam', async () => {
