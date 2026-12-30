@@ -366,16 +366,31 @@ export class MobileCore {
     this.emit();
   }
 
-  async logout(): Promise<void> {
+  /**
+   * Tokens entfernen und warten, bis ein laufender Abgleich zu Ende ist. Ohne Tokens bricht er bei
+   * der nächsten Anfrage ab; ohne das Warten trüge er nach dem Aufräumen wieder Daten ein, und eine
+   * laufende Token-Erneuerung meldete das Gerät wieder an. Gibt das zuletzt gültige Token zurück.
+   */
+  private async endSession(): Promise<string | null> {
     const token = await this.secure.getItem(REFRESH_KEY);
+    await this.secure.deleteItem(REFRESH_KEY);
+    this.access = undefined;
+    await this.refreshing?.catch(() => undefined);
+    const renewed = await this.secure.getItem(REFRESH_KEY);
+    await this.secure.deleteItem(REFRESH_KEY);
+    this.access = undefined;
+    await this.syncing?.catch(() => undefined);
+    return renewed ?? token;
+  }
+
+  async logout(): Promise<void> {
+    const token = await this.endSession();
     const baseUrl = await this.store.get<string>(K.baseUrl);
     if (token && baseUrl) {
       await this.client(baseUrl, false)
         .auth.logout(token)
         .catch(() => undefined);
     }
-    await this.secure.deleteItem(REFRESH_KEY);
-    this.access = undefined;
     await this.store.clearRemote();
     await this.native.configure({
       detection: false,
@@ -390,10 +405,7 @@ export class MobileCore {
   /** Konto löschen (Art. 17 DSGVO); danach sind auch alle lokalen Daten weg. */
   async deleteAccount(password: string): Promise<'deleted' | 'anonymized'> {
     const { mode } = await (await this.api()).me.delete(password);
-    await this.secure.deleteItem(REFRESH_KEY);
-    this.access = undefined;
-    // Ein noch laufender Abgleich würde nach dem Löschen wieder Daten eintragen.
-    await this.syncing?.catch(() => undefined);
+    await this.endSession();
     await this.native.configure({
       detection: false,
       ssid: false,

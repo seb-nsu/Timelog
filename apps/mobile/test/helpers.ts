@@ -42,7 +42,7 @@ export async function harness(
   const core = new MobileCore({
     store,
     native,
-    fetch: server.fetch,
+    fetch: (input, init) => server.fetch(input, init),
     clock: c,
     uuid: () => randomUUID(),
     timezone: () => 'Europe/Berlin',
