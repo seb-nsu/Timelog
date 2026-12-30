@@ -31,6 +31,24 @@ updates:
     versioning-strategy: increase-if-necessary
     commit-message:
       prefix: chore(deps)
+    ignore:
+      # typescript-eslint unterstützt TypeScript 7 noch nicht (typescript-eslint#10940).
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Folgt der Node-Version aus .nvmrc.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # Ein neues Expo-SDK hebt alle Expo-Pakete und React Native gemeinsam (`expo install --fix`).
+      - dependency-name: 'expo*'
+        update-types: [version-update:semver-major]
+      - dependency-name: jest-expo
+        update-types: [version-update:semver-major]
+      - dependency-name: babel-preset-expo
+        update-types: [version-update:semver-major]
+      - dependency-name: react-native
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: '@react-native/jest-preset'
+        update-types: [version-update:semver-major, version-update:semver-minor]
     groups:
       npm:
         patterns: ['*']
@@ -63,6 +81,11 @@ updates:
       default-days: 7
     commit-message:
       prefix: chore(deps)
+    ignore:
+      # Hauptversionen von Hand, nur Langzeitversionen und zusammen mit .nvmrc. Ab Node 25 fehlt
+      # corepack im Image, das Dockerfile braucht es für pnpm.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
     groups:
       docker:
         patterns: ['*']

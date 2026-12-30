@@ -392,6 +392,8 @@ export class MobileCore {
     const { mode } = await (await this.api()).me.delete(password);
     await this.secure.deleteItem(REFRESH_KEY);
     this.access = undefined;
+    // Ein noch laufender Abgleich würde nach dem Löschen wieder Daten eintragen.
+    await this.syncing?.catch(() => undefined);
     await this.native.configure({
       detection: false,
       ssid: false,

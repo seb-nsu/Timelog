@@ -1,6 +1,6 @@
 // Projekte, Tagesort und Kalender-Vorschläge. Die bestehenden Fixtures bleiben unverändert; die
 // Property-Tests nutzen sie aber als Eingabe für die Projektaufteilung.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   type CalendarBlock,
@@ -303,8 +303,8 @@ describe('Property-Tests Projektaufteilung', () => {
     createdAt: new Date(startMs + a.created * 60_000).toISOString(),
   });
 
-  it('Summen stimmen, nichts negativ, Reihenfolge egal (über alle Fixture-Tage)', () => {
-    fc.assert(
+  it('Summen stimmen, nichts negativ, Reihenfolge egal (über alle Fixture-Tage)', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...allDays),
         fc.array(assignmentArb, { maxLength: 12 }),
@@ -327,8 +327,8 @@ describe('Property-Tests Projektaufteilung', () => {
     );
   });
 
-  it('eine manuelle Zuordnung über den ganzen Tag schlägt jede Automatik', () => {
-    fc.assert(
+  it('eine manuelle Zuordnung über den ganzen Tag schlägt jede Automatik', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...allDays.filter(({ d }) => d.workMinutes > 0)),
         fc.array(assignmentArb, { maxLength: 8 }),

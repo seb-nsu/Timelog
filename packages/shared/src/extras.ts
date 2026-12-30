@@ -9,9 +9,9 @@ const DAY_MS = 86_400_000;
 const range = (maxDays: number) =>
   z
     .object({ from: isoDate, to: isoDate })
-    .refine((q) => q.from <= q.to, { message: 'from muss vor to liegen', path: ['to'] })
+    .refine((q) => q.from <= q.to, { error: 'from muss vor to liegen', path: ['to'] })
     .refine((q) => (Date.parse(q.to) - Date.parse(q.from)) / DAY_MS < maxDays, {
-      message: `Höchstens ${String(maxDays)} Tage`,
+      error: `Höchstens ${String(maxDays)} Tage`,
       path: ['to'],
     });
 
@@ -72,11 +72,11 @@ export const projectAssignmentInput = z
     reason: z.string().trim().min(1).max(500).optional(),
   })
   .refine((a) => Date.parse(a.to) > Date.parse(a.from), {
-    message: 'to muss nach from liegen',
+    error: 'to muss nach from liegen',
     path: ['to'],
   })
   .refine((a) => Date.parse(a.to) - Date.parse(a.from) <= DAY_MS, {
-    message: 'Höchstens 24 Stunden',
+    error: 'Höchstens 24 Stunden',
     path: ['to'],
   });
 export type ProjectAssignmentInput = z.infer<typeof projectAssignmentInput>;
