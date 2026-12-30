@@ -5,7 +5,10 @@ import { App } from '../src/App.js';
 import { invokeFetch } from '../src/backend.js';
 import { clock, fakeBackend } from './fake.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 const tz = 'Europe/Berlin';
 const boot = (id: string, ts: string) => ({
@@ -158,12 +161,21 @@ describe('Zeiten', () => {
   it('exportiert den Zeitraum; Zusatzfunktionen bleiben ohne Einschalten unsichtbar', async () => {
     const backend = workday();
     backend.responses['GET /api/v1/export'] = 'Datum;Netto';
+    // Vitest 5.1.2 kann Blobs aus jsdom 31 nicht lesen und wirft in URL.createObjectURL.
+    const createUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:export');
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockReturnValue();
     render(<App locale="de" backend={backend} clock={clock('2026-10-15T09:00:00Z')} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Zeiten' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Monat' }));
     expect(screen.getByRole('heading', { name: 'Oktober 2026' })).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'CSV exportieren' }));
     expect(await screen.findByText('Export erstellt.')).toBeTruthy();
+    expect(click).toHaveBeenCalledOnce();
+    expect(click.mock.contexts[0]).toMatchObject({
+      href: 'blob:export',
+      download: 'timelog_2026-10-01_2026-10-31.csv',
+    });
+    expect(await (createUrl.mock.calls[0]?.[0] as Blob).text()).toContain('Datum;Netto');
     expect(backend.calls.requests).toContainEqual(expect.stringMatching(/^GET \/api\/v1\/export/));
     expect(screen.queryByRole('button', { name: 'Auswertung' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Mi., 14.10.2026' }));
