@@ -12,6 +12,18 @@ Automatische Arbeitszeiterfassung für Laptop (Windows, macOS) und Handy (Androi
 
 Firmen mit eigenem Server und Web-Admin: siehe [Entwicklung](#entwicklung) und [docs/ADMIN.md](docs/ADMIN.md).
 
+**Datenschutz:** Was TimeLog speichert und wohin es sich verbindet, steht in der [Datenschutzerklärung](docs/DATENSCHUTZ.md) ([English](docs/DATENSCHUTZ.md#privacy-policy-english), Entwurf).
+
+## Code signing policy
+
+> **Status:** Release packages are **not signed yet**. Signing through the SignPath Foundation is planned, not yet applied for. Until then Windows SmartScreen warns about an unknown publisher; please compare the `.sha256` file next to each installer ([how to](docs/RELEASE.md#prüfsummen)).
+
+- **Committers and reviewers:** [Sebastian Graipel](https://github.com/seb-nsu). Changes by others are only merged after his review.
+- **Approver:** [Sebastian Graipel](https://github.com/seb-nsu). Every release is a draft first and published by hand.
+- **Build:** Packages are built from this repository by [GitHub Actions](.github/workflows/release.yml), not on a private computer.
+- **Privacy policy:** [docs/DATENSCHUTZ.md](docs/DATENSCHUTZ.md#privacy-policy-english)
+- **Uninstall:** Windows: Settings → Apps → TimeLog → Uninstall. macOS: move TimeLog from Applications to the bin.
+
 ## Meine Rolle und wichtigste Entscheidungen
 
 Ich bin Product Owner dieses Projekts. Produktkonzept, Anforderungen, Phasen mit Akzeptanzkriterien und die Abnahme stammen von mir; den Code haben KI-Agenten (Claude Code) nach meiner Spezifikation geschrieben. Was ich noch an echten Geräten prüfen muss, steht unter [Stand](#stand) mit 👤.
@@ -43,6 +55,7 @@ Ich bin Product Owner dieses Projekts. Produktkonzept, Anforderungen, Phasen mit
 | [docs/URLAUB_LOHN.md](docs/URLAUB_LOHN.md)             | Urlaubs- und Überstundenkonto, Anträge, Lohn-Export (DATEV, Lexware, Personio), Quellen, Prüfanleitung             |
 | [docs/PROJEKTE_KALENDER.md](docs/PROJEKTE_KALENDER.md) | Projekte, Kalender-Anbindung (Google, Microsoft 365), Homeoffice-Nachweis: Einrichtung, Datenschutz, Prüfanleitung |
 | [docs/RELEASE.md](docs/RELEASE.md)                     | Desktop-Release: Signierung Windows/macOS, Updater-Schlüssel                                                       |
+| [docs/DATENSCHUTZ.md](docs/DATENSCHUTZ.md)             | Datenschutzerklärung der Apps und des Servers (deutsch und englisch, Entwurf)                                      |
 | [docs/BETRIEB.md](docs/BETRIEB.md)                     | Server-Betrieb: Container, Compose, Sicherung, Überwachung                                                         |
 | [CLAUDE.md](CLAUDE.md)                                 | Regeln für Claude Code                                                                                             |
 

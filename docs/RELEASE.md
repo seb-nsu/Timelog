@@ -62,11 +62,11 @@ Profile Signer*.
 
 Ist `WINDOWS_SIGN_COMMAND` leer, entsteht ein unsigniertes MSI (SmartScreen warnt).
 
-### Windows: SignPath Foundation (kostenlos, geprüft am 29.12.2026)
+### Windows: SignPath Foundation (kostenlos, geprüft am 30.12.2026)
 
 Die SignPath Foundation signiert Open-Source-Projekte kostenlos mit ihrem eigenen Zertifikat.
 Grundlage sind ihre [Bedingungen](https://signpath.org/terms) (Seite ohne Datum oder Version,
-abgerufen am 29.12.2026). Abgleich mit diesem Repository:
+abgerufen am 30.12.2026). Abgleich mit diesem Repository:
 
 | Bedingung | Stand | Anmerkung |
 | --- | --- | --- |
@@ -77,17 +77,25 @@ abgerufen am 29.12.2026). Abgleich mit diesem Repository:
 | Bereits veröffentlicht, in der Form, die signiert werden soll | **nicht erfüllt** | Noch kein GitHub-Release. Zuerst ein unsigniertes Release veröffentlichen. |
 | Funktion auf der Download-Seite beschrieben | teilweise | README beschreibt die App; der Release-Text nennt nur die Pakete. |
 | Eigenes Projekt, eigene Binärdateien aus eigenem Quellcode | erfüllt | |
-| Datenschutz: Datenübertragung mit Datenschutzerklärung, Anzeige bei der Installation, abschaltbar | **offen** | Die App sendet Zeiten an den vom Arbeitgeber betriebenen Server; das ist ihr Zweck. Der Einrichtungsbildschirm erklärt die Erfassung vor der Anmeldung. Annahme: Das reicht nicht; es fehlt eine verlinkte Datenschutzerklärung. Mit SignPath klären. |
+| Datenschutz: Datenübertragung an Systeme, die der Nutzer nicht selbst angibt, mit Datenschutzerklärung, Anzeige bei der Installation, abschaltbar | **offen** | Den TimeLog-Server gibt der Nutzer selbst an. Die Update-Prüfung bei GitHub nicht: Sie läuft täglich und ist nicht abschaltbar. Die [Datenschutzerklärung](DATENSCHUTZ.md) liegt als Entwurf vor. Es fehlen ein Schalter für die Update-Prüfung und der Link im Einrichtungsassistenten. |
 | Änderungen am System ankündigen | Annahme erfüllt | Autostart ist ein sichtbarer Schalter in den Einstellungen. |
 | Deinstallation | erfüllt | MSI ist über die Windows-Einstellungen entfernbar. |
 | MFA für alle Teammitglieder (SignPath und GitHub) | 👤 | Von Sebastian zu bestätigen. |
 | Rollen: Autoren, Reviewer, Freigebende | **offen** | Ein Maintainer. Ob eine Person alle Rollen halten darf, steht nicht in den Bedingungen; Annahme: bei der Bewerbung nachfragen. |
-| Abschnitt „Code signing policy“ auf Startseite und Download-Seite | **nicht erfüllt** | Muss SignPath.io und die SignPath Foundation nennen, Rollen und Personen auflisten und auf die Datenschutzerklärung verweisen. |
+| Abschnitt „Code signing policy“ auf Startseite und Download-Seite | vorbereitet | Steht im README mit Rollen und Datenschutzerklärung. Der Pflichtsatz fehlt absichtlich, solange nichts signiert ist (siehe unten). |
 | Produktname und Version per Metadaten-Regel erzwungen | vorbereitet | `productName` „TimeLog“ und `version` stehen in `tauri.conf.json`. |
 | Nachprüfbarer Build, manuelle Freigabe je Release | vorbereitet | Der Build läuft schon in GitHub Actions; der Signaturschritt müsste auf SignPath umgestellt werden. |
 
-**Ergebnis:** Derzeit nicht erfüllt. Es fehlen ein erstes veröffentlichtes Release, der Abschnitt
-„Code signing policy“ und eine Datenschutzerklärung; Rollen und MFA muss Sebastian klären.
+**Ergebnis:** Derzeit nicht erfüllt. Es fehlen ein erstes veröffentlichtes Release, die
+Kontaktangaben in der Datenschutzerklärung, ein Schalter für die Update-Prüfung und der Link zur
+Datenschutzerklärung im Einrichtungsassistenten; Rollen und MFA muss Sebastian klären.
+
+**Pflichtsatz:** Erst wenn SignPath das Projekt angenommen hat, ersetzt dieser Satz den Status im
+README-Abschnitt „Code signing policy“ und kommt in den Text jedes Release:
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+> [SignPath Foundation](https://signpath.org)
+
 SignPath deckt nur Windows ab; für macOS bleibt die Developer ID von Apple nötig.
 
 **Vergleich mit Azure Artifact Signing:** Azure ist sofort nutzbar und im Workflow schon
